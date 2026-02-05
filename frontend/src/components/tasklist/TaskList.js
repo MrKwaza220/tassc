@@ -11,6 +11,8 @@ import {
   faTh,
 } from "@fortawesome/free-solid-svg-icons";
 import "./TaskList.css";
+import { getTasks, deleteTask } from "../../api/tasks";
+import { config } from "@fortawesome/fontawesome-svg-core";
 
 const TaskList = () => {
   const [tasks, setTasks] = useState([]);
@@ -28,9 +30,8 @@ const TaskList = () => {
           Authorization: `Bearer ${token}`,
         },
       };
-      const res = await axios.get("http://localhost:5000/api/tasks", config);
+      const res = await axios.get(getTasks, config);
       setTasks(res.data);
-      console.log(res.data);
     } catch (err) {
       console.error("Error fetching tasks:", err);
       setError("Failed to fetch tasks.");
@@ -58,12 +59,8 @@ const TaskList = () => {
 
   const handleDeleteClick = async (taskId) => {
     try {
-      const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:5000/api/tasks/${taskId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      await axios.delete(deleteTask, config);
       fetchTasks();
-      console.log("Task deleted successfully");
     } catch (err) {
       console.error("Error deleting task:", err.response || err.message);
     }
@@ -79,11 +76,6 @@ const TaskList = () => {
 
   return (
     <div className="task-container">
-      {/* <h2>Tasks</h2> */}
-      {error && <p style={{ color: "red" }}>{error}</p>}
-
-     
-
       <div className="view-toggle">
 
       <button className="add-task" onClick={handleAddTaskClick}>
