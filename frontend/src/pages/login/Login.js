@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./Login.css";
+import { login } from "../../api/auth";
 
-const Login = ({ onClose }) => {
+const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -14,7 +15,7 @@ const Login = ({ onClose }) => {
     setError(""); 
     try {
       const response = await axios.post(
-       "http://localhost:5000/api/auth/login",
+       login,
         { email, password }
       );
       if (response.data.token) {  

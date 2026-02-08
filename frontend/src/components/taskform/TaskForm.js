@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 
 import "./TaskForm.css";
+import { updateTask, createTask } from "../../api/tasks";
 
 const TaskForm = ({ onClose, task }) => {
   const [name, setName] = useState("");
@@ -11,8 +12,8 @@ const TaskForm = ({ onClose, task }) => {
   const [status, setStatus] = useState("Select status");
   const [dueDate, setDueDate] = useState("");
   const [dueTime, setDueTime] = useState("");
-  const [timer, setTimer] = useState(""); // New state for timer (e.g., 2 hours)
-  const [priority, setPriority] = useState("Medium"); // New state for priority
+  const [timer, setTimer] = useState("");
+  const [priority, setPriority] = useState("Medium");
 
   useEffect(() => {
     if (task) {
@@ -20,52 +21,36 @@ const TaskForm = ({ onClose, task }) => {
       setDescription(task.description);
       setStatus(task.status);
       setDueDate(new Date(task.dueDate).toISOString().split("T")[0]);
-      setDueTime(task.dueTime ? task.dueTime : ""); 
-      setTimer(task.timer ? task.timer : ""); 
-      setPriority(task.priority ? task.priority : "Medium"); 
+      setDueTime(task.dueTime ? task.dueTime : "");
+      setTimer(task.timer ? task.timer : "");
+      setPriority(task.priority ? task.priority : "Medium");
     }
   }, [task]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const token = localStorage.getItem("token");
-    console.log("Retrieved token:", token);
+
+    let headerBears = {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    };
 
     const taskData = {
       name,
       description,
       status,
-      dueDate: `${dueDate}T${dueTime}`, 
+      dueDate: `${dueDate}T${dueTime}`,
       timer,
       priority,
     };
-    console.log("Submitting task data:", taskData);
 
     try {
       if (task) {
-        console.log("Updating task:", task._id);
-        const response = await axios.put(
-          `http://localhost:5000/api/tasks/${task._id}`,
-          taskData,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-        console.log("Task updated successfully:", response.data);
+        await axios.put(updateTask, taskData, headerBears);
       } else {
-        console.log("Creating new task");
-        const response = await axios.post(
-          "http://localhost:5000/api/tasks",
-          taskData,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-        console.log("Task created successfully:", response.data);
+        await axios.post(createTask, taskData, headerBears);
       }
       onClose();
     } catch (err) {
@@ -135,16 +120,7 @@ const TaskForm = ({ onClose, task }) => {
                 onChange={(e) => setDueTime(e.target.value)}
               />
             </div>
-            {/* <div className="input-set-timer">
-              <label>Set Timer (hours):</label>
-              <input
-                type="number"
-                value={timer}
-                onChange={(e) => setTimer(e.target.value)}
-                min="0"
-                step="1"
-              />
-            </div> */}
+
             <div className="input-priority">
               <label>Priority:</label>
               <select
@@ -159,9 +135,6 @@ const TaskForm = ({ onClose, task }) => {
             </div>
           </div>
           <button type="submit">{task ? "Update Task" : "Add Task"}</button>
-          {/* <button type="button" className="cancel-button" onClick={onClose}>
-            Cancel
-          </button> */}
         </form>
       </div>
     </div>
