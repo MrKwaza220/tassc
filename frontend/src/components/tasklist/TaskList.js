@@ -147,7 +147,6 @@ const TaskList = () => {
               <th className="task-head">Status</th>
               <th className="task-head">Due Date</th>
               <th className="task-head">Time</th>
-              {/* <th className="task-head">Timer</th> */}
               <th className="task-head">Priority</th>
               <th className="task-head">Actions</th>
             </tr>
@@ -168,7 +167,6 @@ const TaskList = () => {
                   {new Date(task.dueDate).toLocaleDateString()}
                 </td>
                 <td className="task-body">{task.dueTime || "N/A"}</td>
-                {/* <td>{task.timer ? `${task.timer} hours` : "N/A"}</td> */}
                 <td className={`priority-${task.priority.toLowerCase()}`}>
                   {task.priority}
                 </td>
@@ -219,10 +217,6 @@ const TaskList = () => {
               <p className="grid-task">
                 <strong>Time:</strong> {task.dueTime || "N/A"}
               </p>
-              {/* <p>
-                <strong>Timer:</strong>{" "}
-                {task.timer ? `${task.timer} hours` : "N/A"}
-              </p> */}
               <p className="grid-task">
                 <strong>Priority:</strong> {task.priority}
               </p>
